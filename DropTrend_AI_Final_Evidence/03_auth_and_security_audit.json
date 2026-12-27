@@ -1,0 +1,65 @@
+{
+  "Test_4_1_Registration": {
+    "action": "Register new seller account",
+    "httpStatus": 201,
+    "assignedRoles": [
+      "seller"
+    ],
+    "returnedUser": {
+      "id": 13,
+      "name": "Lab 7 Demonstration Seller",
+      "email": "seller.lab7.1794075093168@droptrend.ai",
+      "status": "active",
+      "roles": [
+        "seller"
+      ]
+    },
+    "passwordHashExposed": false,
+    "status": "PASS"
+  },
+  "Test_4_2_Login": {
+    "action": "Login with newly registered seller",
+    "httpStatus": 200,
+    "tokenIssued": true,
+    "userEmail": "seller.lab7.1794075093168@droptrend.ai",
+    "roles": [
+      "seller"
+    ],
+    "status": "PASS"
+  },
+  "Test_4_3_Logout": {
+    "action": "Logout and verify token revocation",
+    "logoutStatus": 200,
+    "probeProtectedEndpointStatus": 401,
+    "probeErrorCode": "TOKEN_REVOKED",
+    "status": "PASS"
+  },
+  "Test_4_4_InvalidCredentials": {
+    "action": "Login with incorrect password",
+    "httpStatus": 401,
+    "errorCode": "INVALID_CREDENTIALS",
+    "errorMessage": "Invalid email or password.",
+    "status": "PASS"
+  },
+  "Section_5_Multi_Tenant_Security": {
+    "sellerA_email": "seller@droptrend.ai",
+    "sellerB_email": "demo.merchant@droptrend.ai",
+    "bookmarkCreatedByA": 12,
+    "estimateCreatedByA": 36,
+    "sellerB_sees_sellerA_bookmark": false,
+    "sellerB_cross_delete_bookmark_status": 403,
+    "sellerB_cross_delete_error": "FORBIDDEN",
+    "sellerB_cross_view_estimate_status": 403,
+    "sellerB_cross_view_estimate_error": "FORBIDDEN",
+    "sellerB_cross_delete_estimate_status": 403,
+    "sellerB_cross_delete_estimate_error": "FORBIDDEN",
+    "unauthorized_call_status": 401,
+    "unauthorized_call_error": "UNAUTHORIZED",
+    "dashboard_isolation_verified": true,
+    "sellerA_dashboard_saved_count": 3,
+    "sellerB_dashboard_saved_count": 0,
+    "status": "PASS"
+  },
+  "verifiedAt": "2026-11-07T23:11:34.000Z"
+}
+

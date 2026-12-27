@@ -1,0 +1,34 @@
+{
+  "testExecution": {
+    "command": "cd server && npm.cmd test",
+    "timestamp": "2026-11-07T23:13:38.000Z",
+    "totalSuites": 4,
+    "suite1_profitCalculator": { "total": 10, "passed": 10, "failed": 0, "status": "PASS" },
+    "suite2_authAndAuthorization": { "total": 14, "passed": 14, "failed": 0, "status": "PASS" },
+    "suite3_productAndSupplier": { "total": 16, "passed": 16, "failed": 0, "status": "PASS" },
+    "suite4_integrationAndDashboard": { "total": 12, "passed": 12, "failed": 0, "status": "PASS" },
+    "combinedSummary": {
+      "totalTests": 52,
+      "totalPassed": 52,
+      "totalFailed": 0,
+      "passRate": "100%",
+      "exitCode": 0
+    }
+  },
+  "productionBuild": {
+    "command": "cd client && npm.cmd run build",
+    "timestamp": "2026-11-07T23:13:51.000Z",
+    "bundler": "vite v6.4.5",
+    "modulesTransformed": 41,
+    "buildDurationSec": 1.60,
+    "distFiles": [
+      { "file": "dist/index.html", "size": "0.56 kB", "gzip": "0.37 kB" },
+      { "file": "dist/assets/index-DhWHzZAB.css", "size": "47.00 kB", "gzip": "7.96 kB" },
+      { "file": "dist/assets/index-CaHTUPuQ.js", "size": "303.24 kB", "gzip": "85.22 kB" }
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "status": "PASS"
+  }
+}
+

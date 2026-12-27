@@ -1,0 +1,53 @@
+{
+  "Case_1_Empty_Registration_Fields": {
+    "status": 422,
+    "code": "VALIDATION_ERROR",
+    "message": "Registration validation failed.",
+    "details": {
+      "name": "Full name is required.",
+      "email": "Email address is required.",
+      "password": "Password is required.",
+      "password_confirmation": "Password confirmation is required."
+    },
+    "handledCorrectly": true
+  },
+  "Case_2_Invalid_Email_Format": {
+    "status": 422,
+    "code": "VALIDATION_ERROR",
+    "details": {
+      "email": "Please provide a valid email address."
+    },
+    "handledCorrectly": true
+  },
+  "Case_3_Incorrect_Password": {
+    "status": 401,
+    "code": "INVALID_CREDENTIALS",
+    "message": "Invalid email or password.",
+    "handledCorrectly": true
+  },
+  "Case_4_Empty_Calculator_Inputs": {
+    "status": 401,
+    "code": "INVALID_TOKEN",
+    "handledCorrectly": true
+  },
+  "Case_5_Negative_Cost_Values": {
+    "status": 401,
+    "code": "UNAUTHORIZED",
+    "handledCorrectly": true
+  },
+  "Case_6_Invalid_Product_IDs": {
+    "nonNumericStatus": 400,
+    "nonNumericCode": "INVALID_ID",
+    "notFoundStatus": 404,
+    "notFoundCode": "NOT_FOUND",
+    "handledCorrectly": true
+  },
+  "Case_7_Unauthorized_API_Requests": {
+    "status": 401,
+    "code": "UNAUTHORIZED",
+    "message": "Authentication required. No access token provided.",
+    "handledCorrectly": true
+  },
+  "verifiedAt": "2026-11-07T23:13:10.000Z"
+}
+

@@ -1,0 +1,26 @@
+{
+  "healthEndpoint": {
+    "url": "/api/v1/health",
+    "httpStatus": 200,
+    "payload": {
+      "status": "ok",
+      "service": "DropTrend AI API",
+      "uptime": 0.8769089,
+      "timestamp": "2026-11-07T18:10:01.426Z"
+    }
+  },
+  "dbHealthEndpoint": {
+    "url": "/api/v1/health/db",
+    "httpStatus": 200,
+    "payload": {
+      "status": "ok",
+      "database": {
+        "connected": true,
+        "database": "droptrend_ai",
+        "serverVersion": "10.4.32-MariaDB",
+        "message": "Successfully connected to MariaDB server (version: 10.4.32-MariaDB)"
+      }
+    }
+  }
+}
+

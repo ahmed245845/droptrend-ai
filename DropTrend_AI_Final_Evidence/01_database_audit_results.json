@@ -1,0 +1,33 @@
+{
+  "database": "droptrend_ai",
+  "mariaDbVersion": "10.4.32-MariaDB",
+  "totalTables": 11,
+  "tables": [
+    "product_sources",
+    "products",
+    "profit_estimates",
+    "revoked_tokens",
+    "roles",
+    "saved_products",
+    "supplier_offers",
+    "suppliers",
+    "trend_metrics",
+    "user_roles",
+    "users"
+  ],
+  "counts": {
+    "product_sources": 9,
+    "products": 8,
+    "profit_estimates": 5,
+    "revoked_tokens": 2,
+    "roles": 2,
+    "saved_products": 2,
+    "supplier_offers": 15,
+    "suppliers": 6,
+    "trend_metrics": 8,
+    "user_roles": 5,
+    "users": 4
+  },
+  "verifiedAt": "2026-11-07T23:09:36.000Z"
+}
+

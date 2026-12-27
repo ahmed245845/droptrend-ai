@@ -1,0 +1,215 @@
+{
+  "Section_6_Product_Discovery": {
+    "test_6_1_listing_count": 8,
+    "test_6_2_search_pillow_found": [
+      "Ergonomic Cervical Contour Memory Foam Pillow"
+    ],
+    "test_6_3_filtered_items": [
+      {
+        "title": "Smart Bark Deterrent Ultrasonic Dog Trainer",
+        "category": "Pet Supplies",
+        "price": "26.80"
+      }
+    ],
+    "test_6_4_product_details": {
+      "id": 1,
+      "title": "Ultra-Slim Magnetic Wireless Power Bank 10000mAh",
+      "opportunity_score": "92.50",
+      "sources_count": 2,
+      "supplier_summary": {
+        "total_offers": 2,
+        "lowest_unit_price": "9.20",
+        "lowest_acquisition_cost": "12.00",
+        "fastest_days": 3
+      }
+    },
+    "test_6_5_historical_trends_count": 1,
+    "test_6_6_opportunity_score_engine": {
+      "weights": {
+        "demand": "30%",
+        "growth": "30%",
+        "sentiment": "20%",
+        "fulfillment": "20%"
+      },
+      "calculated_score": 18.6,
+      "grade": "C",
+      "potential": "Moderate Opportunity"
+    },
+    "status": "PASS"
+  },
+  "Section_7_Supplier_Comparison": {
+    "product_id": 1,
+    "total_offers": 2,
+    "offers_matrix": [
+      {
+        "supplier": "Shenzhen TopTech Electronics Co., Ltd.",
+        "country": "China",
+        "rating": "4.88",
+        "unit_price": "9.20",
+        "shipping": "2.80",
+        "total_acquisition_cost": "12.00",
+        "delivery_days": 8,
+        "moq": 10
+      },
+      {
+        "supplier": "Global Apex Fulfillment LLC",
+        "country": "United States",
+        "rating": "4.70",
+        "unit_price": "12.50",
+        "shipping": "3.50",
+        "total_acquisition_cost": "16.00",
+        "delivery_days": 3,
+        "moq": 1
+      }
+    ],
+    "highlights": {
+      "average_acquisition_cost": "14.00",
+      "best_price_offer": {
+        "offer_id": 1,
+        "supplier_id": 1,
+        "supplier_name": "Shenzhen TopTech Electronics Co., Ltd.",
+        "country": "China",
+        "rating": "4.88",
+        "contact_url": "https://toptech-sz.example.com",
+        "unit_price": "9.20",
+        "shipping_cost": "2.80",
+        "total_acquisition_cost": "12.00",
+        "moq": 10,
+        "estimated_days": 8,
+        "currency": "USD"
+      },
+      "fastest_shipping_offer": {
+        "offer_id": 2,
+        "supplier_id": 6,
+        "supplier_name": "Global Apex Fulfillment LLC",
+        "country": "United States",
+        "rating": "4.70",
+        "unit_price": "12.50",
+        "shipping_cost": "3.50",
+        "total_acquisition_cost": "16.00",
+        "moq": 1,
+        "estimated_days": 3,
+        "currency": "USD"
+      },
+      "highest_rated_supplier": {
+        "offer_id": 1,
+        "supplier_id": 1,
+        "supplier_name": "Shenzhen TopTech Electronics Co., Ltd.",
+        "country": "China",
+        "rating": "4.88",
+        "unit_price": "9.20",
+        "shipping_cost": "2.80",
+        "total_acquisition_cost": "12.00",
+        "moq": 10,
+        "estimated_days": 8,
+        "currency": "USD"
+      }
+    },
+    "cost_formula_verified": true,
+    "sorted_lowest_cost_first": true,
+    "status": "PASS"
+  },
+  "Section_8_Profit_Calculator": {
+    "test_8_1_standard_example": {
+      "expected": {
+        "total_cost": "25.00",
+        "profit": "5.00",
+        "margin": "16.67%"
+      },
+      "actual": {
+        "total_cost": "25.00",
+        "profit": "5.00",
+        "margin": "16.67%"
+      },
+      "passed": true
+    },
+    "test_8_2_loss_example": {
+      "expected": {
+        "total_cost": "25.00",
+        "profit": "-5.00",
+        "margin": "-25.00%"
+      },
+      "actual": {
+        "total_cost": "25.00",
+        "profit": "-5.00",
+        "margin": "-25.00%"
+      },
+      "passed": true
+    },
+    "test_8_3_zero_profit_example": {
+      "expected": {
+        "total_cost": "25.00",
+        "profit": "0.00",
+        "margin": "0.00%"
+      },
+      "actual": {
+        "total_cost": "25.00",
+        "profit": "0.00",
+        "margin": "0.00%"
+      },
+      "passed": true
+    },
+    "test_8_4_save_estimate": {
+      "savedId": 37,
+      "httpStatus": 201,
+      "persistedInMariaDB": true
+    },
+    "test_8_5_load_estimate": {
+      "loadedId": 37,
+      "loadedSellingPrice": "30.00",
+      "loadedTotalCost": "25.00",
+      "loadedProfit": "5.00",
+      "loadedMargin": "16.67"
+    },
+    "test_8_6_delete_estimate": {
+      "deleteHttpStatus": 200,
+      "postDeleteVerifyStatus": 404,
+      "isolatedDeletionConfirmed": true
+    },
+    "test_8_7_currency_support": {
+      "USD": {
+        "selling_price": "50.00",
+        "total_cost": "20.00",
+        "estimated_profit": "30.00",
+        "profit_margin": "60.00",
+        "currency": "USD"
+      },
+      "EUR": {
+        "selling_price": "50.00",
+        "total_cost": "20.00",
+        "estimated_profit": "30.00",
+        "profit_margin": "60.00",
+        "currency": "EUR"
+      },
+      "GBP": {
+        "selling_price": "50.00",
+        "total_cost": "20.00",
+        "estimated_profit": "30.00",
+        "profit_margin": "60.00",
+        "currency": "GBP"
+      },
+      "PKR": {
+        "selling_price": "50.00",
+        "total_cost": "20.00",
+        "estimated_profit": "30.00",
+        "profit_margin": "60.00",
+        "currency": "PKR"
+      }
+    },
+    "status": "PASS"
+  },
+  "Section_9_Seller_Dashboard": {
+    "catalogCount": 8,
+    "savedProductsCount": 2,
+    "totalEstimates": 4,
+    "profitableEstimates": 3,
+    "lossMakingEstimates": 1,
+    "averageProfitMargin": "26.31%",
+    "recentActivitiesCount": 6,
+    "recentActivitiesSortedDescending": true,
+    "topOpportunityProductsCount": 4,
+    "status": "PASS"
+  },
+  "verifiedAt": "2026-11-07T23:12:25.000Z"
+}
+

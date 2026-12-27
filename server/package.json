@@ -1,0 +1,50 @@
+{
+  "name": "droptrend-server",
+  "version": "1.0.0",
+  "description": "DropTrend AI - Express API Backend",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "node tests/profitCalculator.test.js && node tests/authAndAuthorization.test.js && node tests/productAndSupplier.test.js && node tests/integrationAndDashboard.test.js && node tests/lab8_secondary_modules.test.js && node tests/lab9_admin_and_ux.test.js && node tests/lab9_toast_system.test.js && node tests/lab9_admin_portal_frontend.test.js && node tests/lab10_unit_core_domain.test.js && node tests/lab10_security_audit.test.js && node tests/lab10_input_validation.test.js",
+    "test:coverage": "c8 --all --src src --exclude src/database/** npm test",
+    "test:lab10": "node tests/lab10_unit_core_domain.test.js && node tests/lab10_security_audit.test.js && node tests/lab10_input_validation.test.js",
+    "test:all": "npm test && npm run test:lab10",
+    "test:lab9": "node tests/lab9_admin_and_ux.test.js && node tests/lab9_toast_system.test.js && node tests/lab9_admin_portal_frontend.test.js",
+    "test:lab8": "node tests/lab8_secondary_modules.test.js",
+    "test:auth": "node tests/authAndAuthorization.test.js",
+    "test:profit": "node tests/profitCalculator.test.js",
+    "test:discovery": "node tests/productAndSupplier.test.js",
+    "test:integration": "node tests/integrationAndDashboard.test.js",
+    "test:db": "node -e \"import('./src/config/db.js').then(m => m.testDbConnection().then(() => process.exit(0)).catch(() => process.exit(1)))\"",
+    "db:setup": "node src/database/setup.js",
+    "db:verify": "node src/database/verify.js"
+  },
+  "keywords": [
+    "droptrend",
+    "express",
+    "mariadb",
+    "ecommerce"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.3",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.11.5"
+  },
+  "devDependencies": {
+    "c8": "^9.1.0",
+    "nodemon": "^3.1.9"
+  },
+  "overrides": {
+    "minimatch": "^3.1.5"
+  }
+}
