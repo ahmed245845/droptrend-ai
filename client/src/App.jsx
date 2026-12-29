@@ -56,10 +56,35 @@ const PAGE_META = {
   }
 };
 
+const VALID_TABS = new Set(['dashboard', 'discovery', 'saved', 'calculator', 'admin', 'auth']);
+const ACTIVE_TAB_STORAGE_KEY = 'droptrend_active_tab';
+
+function parseTabFromHash() {
+  if (typeof window === 'undefined') return null;
+  const rawHash = window.location.hash.replace(/^#\/?/, '').split('?')[0].trim().toLowerCase();
+  return VALID_TABS.has(rawHash) ? rawHash : null;
+}
+
+function getInitialTab() {
+  const hashTab = parseTabFromHash();
+  if (hashTab) return hashTab;
+
+  try {
+    const savedTab = window.localStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
+    if (savedTab && VALID_TABS.has(savedTab)) {
+      return savedTab;
+    }
+  } catch {
+    // Ignore storage access errors (e.g. restricted browser contexts)
+  }
+
+  return 'dashboard';
+}
+
 function DashboardContent() {
   const { user, token, logout, loading } = useAuth();
   const isAdmin = user && Array.isArray(user.roles) && user.roles.includes('admin');
-  const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'discovery' | 'saved' | 'calculator' | 'admin' | 'auth'
+  const [activeTab, setActiveTab] = useState(() => getInitialTab()); // 'dashboard' | 'discovery' | 'saved' | 'calculator' | 'admin' | 'auth'
   const [calculatorPreset, setCalculatorPreset] = useState(null);
   const [inspectingProductId, setInspectingProductId] = useState(null);
   const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
@@ -91,10 +116,58 @@ function DashboardContent() {
     checkConnectivity();
   }, []);
 
+  // Sync URL hash and respond to browser Back/Forward navigation
+  useEffect(() => {
+    const initialHashTab = parseTabFromHash();
+    if (!initialHashTab && activeTab !== 'dashboard') {
+      window.history.replaceState(null, '', `#/${activeTab}`);
+    }
+
+    const handleHashChange = () => {
+      const nextTab = parseTabFromHash() || 'dashboard';
+      setActiveTab(nextTab);
+      try {
+        if (nextTab !== 'auth') {
+          window.localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, nextTab);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
   const navigateTo = (tab) => {
-    setActiveTab(tab);
+    const nextTab = VALID_TABS.has(tab) ? tab : 'dashboard';
+    setActiveTab(nextTab);
     setMobileMenuOpen(false);
+
+    try {
+      if (nextTab !== 'auth') {
+        window.localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, nextTab);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    const targetHash = `#/${nextTab}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLogout = async () => {
+    try {
+      window.localStorage.removeItem(ACTIVE_TAB_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    await logout();
+    navigateTo('dashboard');
   };
 
   // Handler to bridge Product Discovery / Supplier Comparison / Dashboard to the Profitability Calculator
@@ -296,7 +369,7 @@ function DashboardContent() {
             </div>
             <button
               type="button"
-              onClick={logout}
+              onClick={handleLogout}
               className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#DC2626] bg-white hover:bg-[#FEF2F2] border border-[#E2E8F0] hover:border-[#FECACA] transition"
             >
               <LogOutIcon className="w-3.5 h-3.5" />
