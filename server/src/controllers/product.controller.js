@@ -81,7 +81,7 @@ export const productController = {
       );
       const total = countResult[0].total;
 
-      // Select products with aggregated metrics
+      // Select products with aggregated metrics (ONLY_FULL_GROUP_BY compatible for TiDB/MySQL 8+)
       const selectSql = `
         SELECT 
           p.id,
@@ -95,13 +95,27 @@ export const productController = {
           tm.search_volume,
           tm.growth_rate,
           tm.sentiment_score,
-          COUNT(DISTINCT so.id) AS supplier_offers_count,
-          MIN(so.unit_price + so.shipping_cost) AS min_acquisition_cost
+          COALESCE(so.supplier_offers_count, 0) AS supplier_offers_count,
+          so.min_acquisition_cost
         FROM products p
-        LEFT JOIN trend_metrics tm ON tm.product_id = p.id
-        LEFT JOIN supplier_offers so ON so.product_id = p.id
+        LEFT JOIN (
+          SELECT
+            product_id,
+            MAX(search_volume) AS search_volume,
+            MAX(growth_rate) AS growth_rate,
+            MAX(sentiment_score) AS sentiment_score
+          FROM trend_metrics
+          GROUP BY product_id
+        ) tm ON tm.product_id = p.id
+        LEFT JOIN (
+          SELECT
+            product_id,
+            COUNT(*) AS supplier_offers_count,
+            MIN(unit_price + shipping_cost) AS min_acquisition_cost
+          FROM supplier_offers
+          GROUP BY product_id
+        ) so ON so.product_id = p.id
         ${whereSql}
-        GROUP BY p.id
         ${orderSql}
         LIMIT ? OFFSET ?
       `;
