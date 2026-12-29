@@ -37,10 +37,12 @@ app.use('/api/v1', apiRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-// Start server if run directly (and not in test runner)
+// Start server if run directly (and not in test runner or Vercel serverless)
 let serverInstance = null;
 const isRunningTests = process.env.NODE_ENV === 'test' || (process.argv[1] && /test/i.test(process.argv[1]));
-if (!isRunningTests) {
+const isVercel = Boolean(process.env.VERCEL);
+
+if (!isRunningTests && !isVercel) {
   serverInstance = app.listen(PORT, () => {
     console.log(`[DropTrend AI] Server listening on port ${PORT}`);
     console.log(`[DropTrend AI] Health check available at http://localhost:${PORT}/api/v1/health`);
