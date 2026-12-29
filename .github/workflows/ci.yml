@@ -1,0 +1,185 @@
+name: DropTrend AI CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend Tests (MariaDB 10.4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mariadb:
+        image: mariadb:10.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password_only
+          MYSQL_DATABASE: droptrend_ai
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root_password_only --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_USER: root
+      DB_PASSWORD: ci_root_password_only
+      DB_NAME: droptrend_ai
+      DB_SSL: 'false'
+      DB_SSL_REJECT_UNAUTHORIZED: 'false'
+      JWT_SECRET: ci_test_only_jwt_secret_minimum_32_chars_long
+      JWT_EXPIRES_IN: 24h
+      PAYMENT_PROVIDER: stripe_sandbox_mock
+      PAYMENT_WEBHOOK_SECRET: ci_test_only_webhook_secret_not_for_production
+      MESSAGING_PROVIDER: console
+      MAP_PROVIDER: openstreetmap
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Initialize schema and seed data (CI MariaDB)
+        working-directory: server
+        run: npm run db:setup
+
+      - name: Apply Lab 8 migration (CI MariaDB)
+        working-directory: server
+        run: node src/database/run_lab8_migration.js
+
+      - name: Verify database schema and integrity (CI MariaDB)
+        working-directory: server
+        run: npm run db:verify
+
+      - name: Seed temporary CI background job row (Option A)
+        working-directory: server
+        run: |
+          node --input-type=module << 'EOF'
+          import pool from './src/config/db.js';
+          await pool.query(
+            `INSERT INTO background_jobs
+              (user_id, job_type, payload, status, attempts, max_attempts, result, idempotency_key)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE status = VALUES(status)`,
+            [
+              2,
+              'ci_smoke_test',
+              JSON.stringify({ source: 'github_actions_ci' }),
+              'completed',
+              1,
+              3,
+              JSON.stringify({ ok: true }),
+              'ci-seed-job-1'
+            ]
+          );
+          await pool.end();
+          console.log('Temporary CI background_jobs row ready.');
+          EOF
+
+      - name: Verify production JWT_SECRET boot guard
+        working-directory: server
+        run: |
+          if NODE_ENV=production JWT_SECRET=short node --input-type=module -e "import './src/utils/token.js'" 2>/dev/null; then
+            echo "ERROR: token.js allowed a short JWT_SECRET in production mode!"
+            exit 1
+          fi
+          NODE_ENV=production JWT_SECRET=ci_prod_guard_valid_secret_0123456789abcdef node --input-type=module -e "import './src/utils/token.js'; console.log('JWT_SECRET production guard verified.');"
+
+      - name: Run all backend test suites (11 suites)
+        working-directory: server
+        run: npm test
+
+  frontend-build:
+    name: Frontend Production Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Build frontend production bundle
+        working-directory: client
+        run: npm run build
+
+      - name: Verify production build output
+        working-directory: client
+        run: |
+          test -f dist/index.html
+          test -d dist/assets
+          echo "Frontend build artifacts verified:"
+          ls -lh dist/index.html dist/assets
+
+  security-audit:
+    name: Static & Dependency Security Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ensure no .env files are tracked in Git
+        run: |
+          TRACKED_ENV=$(git ls-files '*.env' '*/.env' '.env' || true)
+          if [ -n "$TRACKED_ENV" ]; then
+            echo "ERROR: Tracked .env file(s) detected:"
+            echo "$TRACKED_ENV"
+            exit 1
+          fi
+          echo "No tracked .env files found."
+
+      - name: Run static security analysis scanner
+        run: node server/scripts/static_security_scan.js
+
+      - name: Audit backend production dependencies (high/critical)
+        working-directory: server
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit frontend production dependencies (high/critical)
+        working-directory: client
+        run: npm audit --omit=dev --audit-level=high
